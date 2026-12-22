@@ -1,16 +1,21 @@
-<section class="page">
+<div class="page">
   <header class="page-header">
     <div>
-      <h1>Product Inventory</h1>
-      <p class="subtitle">Import product stock from Excel and track value and stock age.</p>
+      <h1>Inventory</h1>
+      <p class="subtitle">
+        @if (store.lastImport(); as last) {
+          Last import: {{ last.fileName }}, {{ last.importedRows }} rows.
+        } @else {
+          Products imported from Excel. SKU and purchase date identify a record.
+        }
+      </p>
     </div>
     <div class="actions">
-      <a class="btn btn-ghost" [href]="store.templateUrl" download data-testid="template-link">Download template</a>
-      <app-file-upload-button
-        [busy]="store.importing()"
-        [busyLabel]="busyLabel()"
-        (fileSelected)="onFileSelected($event)"
-      />
+      <a class="btn" [href]="store.templateUrl" download data-testid="template-link">
+        <app-icon name="download" />
+        Template
+      </a>
+      <app-file-upload-button [busy]="store.importing()" [busyLabel]="busyLabel()" (fileSelected)="onFileSelected($event)" />
     </div>
   </header>
 
@@ -20,18 +25,20 @@
 
   <app-inventory-summary [summary]="store.summary()" [loading]="store.loadingSummary() && !store.summary()" />
 
-  <section class="card" aria-labelledby="products-heading">
-    <header class="card-header">
-      <h2 id="products-heading">Products</h2>
-      <button type="button" class="btn btn-ghost" (click)="store.refresh()" [disabled]="store.loadingProducts()" data-testid="refresh">
-        ↻ Refresh
+  <section class="panel" aria-labelledby="products-heading">
+    <header class="panel-header">
+      <h2 id="products-heading">
+        Products
+        <span class="count num">{{ store.totalElements() }}</span>
+      </h2>
+      <button type="button" class="btn btn-quiet" (click)="store.refresh()" [disabled]="store.loadingProducts()" data-testid="refresh">
+        <app-icon name="refresh" [size]="14" />
+        Refresh
       </button>
     </header>
 
     @if (store.loadError(); as loadError) {
-      <p class="load-error" role="alert" data-testid="load-error">
-        Could not load products: {{ loadError.message }}
-      </p>
+      <p class="load-error" role="alert" data-testid="load-error">Could not load products: {{ loadError.message }}</p>
     }
 
     <app-data-table
@@ -41,7 +48,7 @@
       [sort]="store.sort()"
       [loading]="store.loadingProducts()"
       trackKey="id"
-      emptyMessage="No products yet. Use “Import Data” to upload an Excel file."
+      emptyMessage="No products yet. Import an Excel file to get started."
       (sortChange)="store.changeSort($event)"
     />
 
@@ -54,4 +61,4 @@
       (pageChange)="store.changePage($event)"
     />
   </section>
-</section>
+</div>

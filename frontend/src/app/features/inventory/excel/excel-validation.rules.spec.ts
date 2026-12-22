@@ -1,6 +1,7 @@
 import { EXCEL_COLUMNS, ExcelColumnDef, findColumnByHeader, normalizeHeader } from './excel-schema';
 import {
   RawCell,
+  describeHeaderProblems,
   findDuplicateRows,
   hasExcelSignature,
   localIsoToday,
@@ -28,10 +29,29 @@ function codeOf<T>(result: { ok: true; value: T } | { ok: false; code: string } 
 }
 
 describe('excel-schema', () => {
-  it('normalises headers case and whitespace insensitively', () => {
-    expect(normalizeHeader('  Product   SKU ')).toBe('product sku');
-    expect(findColumnByHeader('PRODUCT sku')?.field).toBe('sku');
-    expect(findColumnByHeader('SKU')).toBeUndefined();
+  it('ignores case, spacing and punctuation in headers', () => {
+    expect(normalizeHeader('  Product_SKU ')).toBe('productsku');
+  });
+
+  it.each(['Product SKU', 'product sku', 'ProductSKU', 'productSku', 'product_sku', 'PRODUCT-SKU', 'SKU', 'sku', 'SkU', 'Item SKU'])(
+    'matches %s to Product SKU',
+    (header) => expect(findColumnByHeader(header)?.field).toBe('sku'),
+  );
+
+  it.each([
+    ['Name', 'productName'],
+    ['Price', 'unitPrice'],
+    ['unitPrice', 'unitPrice'],
+    ['QTY', 'quantity'],
+    ['purchase_date', 'purchaseDate'],
+    ['Product Category', 'category'],
+  ])('matches alias %s to %s', (header, field) => expect(findColumnByHeader(header)?.field).toBe(field));
+
+  it('does not match unrelated headers and keeps every accepted name unique', () => {
+    expect(findColumnByHeader('Notes')).toBeUndefined();
+    expect(findColumnByHeader('Product')).toBeUndefined();
+    const names = EXCEL_COLUMNS.flatMap((c) => [c.header, ...c.aliases].map(normalizeHeader));
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('defines the six specified columns in order', () => {
@@ -75,10 +95,22 @@ describe('resolveHeaders', () => {
     expect(columns.get(EXCEL_COLUMNS[5])).toBe(0);
   });
 
-  it('reports unknown, duplicate and missing columns together', () => {
-    const { errors } = resolveHeaders(['SKU', 'Product Name', 'Category', 'Purchase Date', 'Unit Price', 'Quantity', 'quantity']);
-    expect(errors.map((e) => e.code).sort()).toEqual(['DUPLICATE_COLUMN', 'MISSING_COLUMN', 'UNKNOWN_COLUMN']);
-    expect(errors.find((e) => e.code === 'MISSING_COLUMN')?.column).toBe('Product SKU');
+  it('accepts aliases in any casing and ignores extra columns', () => {
+    const { columns, errors } = resolveHeaders(['SkU', 'NAME', 'category', 'purchase_date', 'Price', 'qty', 'Notes']);
+    expect(errors).toEqual([]);
+    expect(columns.size).toBe(6);
+  });
+
+  it('reports duplicate and missing columns together', () => {
+    const { errors } = resolveHeaders(['SKU', 'Product SKU', 'Product Name', 'Category', 'Purchase Date', 'Notes']);
+    expect(errors.map((e) => [e.code, e.column])).toEqual([
+      ['DUPLICATE_COLUMN', 'Product SKU'],
+      ['MISSING_COLUMN', 'Unit Price'],
+      ['MISSING_COLUMN', 'Quantity'],
+    ]);
+    expect(errors[1].message).toContain('also accepted: Price');
+    expect(describeHeaderProblems(errors)).toBe('Missing required column(s): Unit Price, Quantity. Duplicate column(s): Product SKU.');
+    expect(describeHeaderProblems([])).toBe('The header row is invalid.');
   });
 });
 

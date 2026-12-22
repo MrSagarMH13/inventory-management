@@ -38,13 +38,14 @@ describe('DashboardPage', () => {
     flushInitialLoad();
     await fixture.whenStable();
 
-    expect(element.querySelector('h1')?.textContent).toBe('Product Inventory');
-    expect(testId('import-button').textContent).toContain('Import Data');
+    expect(element.querySelector('h1')?.textContent).toBe('Inventory');
+    expect(testId('import-button').textContent).toContain('Import data');
     expect(testId('template-link').getAttribute('href')).toBe('/api/v1/imports/template');
     expect(element.textContent).toContain('$3,925,297.28');
     expect(element.textContent).toContain('366.4 days');
-    const headers = [...element.querySelectorAll('app-data-table th')].map((th) => th.textContent?.trim().replace(/\s+[▲▼⇅]$/, ''));
-    expect(headers).toEqual(['Product SKU', 'Product Name', 'Category', 'Purchase Date', 'Unit Price', 'Quantity', 'Total Value', 'Stock Age (Days)']);
+    const headers = [...element.querySelectorAll('app-data-table th')].map((th) => th.textContent?.trim());
+    expect(headers).toEqual(['SKU', 'Product name', 'Category', 'Purchase date', 'Unit price', 'Quantity', 'Total value', 'Stock age (days)']);
+    expect(element.textContent).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u); // no emoji anywhere
     expect(element.querySelectorAll('app-data-table tbody tr')).toHaveLength(2);
     expect(element.querySelector('app-data-table tbody tr')?.textContent).toContain('$24.99');
     expect(testId('page-range').textContent?.trim()).toBe('1–10 of 46');
@@ -121,7 +122,7 @@ describe('DashboardPage', () => {
     await settle();
 
     const panel = testId('error-details');
-    expect(panel.textContent).toContain('Import failed');
+    expect(panel.textContent).toContain('Import rejected');
     expect(panel.textContent).toContain('RECORD_EXISTS');
 
     (panel.querySelector('button') as HTMLButtonElement).click();

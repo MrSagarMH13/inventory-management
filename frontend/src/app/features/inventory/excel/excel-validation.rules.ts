@@ -92,17 +92,27 @@ export function resolveHeaders(headers: (string | null)[], headerRowNumber = 1):
     }
     const column = findColumnByHeader(text);
     if (!column) {
-      errors.push({ row: headerRowNumber, column: text, rejectedValue: text, code: C.unknownColumn, message: `Unexpected column '${text}'.` });
-    } else if (columns.has(column)) {
-      errors.push({ row: headerRowNumber, column: column.header, field: column.field, rejectedValue: text, code: C.duplicateColumn, message: `Column '${column.header}' appears more than once.` });
+      return; // extra columns are allowed and simply not imported
+    }
+    if (columns.has(column)) {
+      errors.push({ row: headerRowNumber, column: column.header, field: column.field, rejectedValue: text, code: C.duplicateColumn, message: `Column '${column.header}' appears more than once ('${text}').` });
     } else {
       columns.set(column, index);
     }
   });
   EXCEL_COLUMNS.filter((c) => !columns.has(c)).forEach((c) =>
-    errors.push({ row: headerRowNumber, column: c.header, field: c.field, code: C.missingColumn, message: `Required column '${c.header}' is missing.` }),
+    errors.push({ row: headerRowNumber, column: c.header, field: c.field, code: C.missingColumn, message: `Required column '${c.header}' is missing (also accepted: ${c.aliases.join(', ')}).` }),
   );
   return { columns, errors };
+}
+
+/** One sentence naming exactly what is wrong with the header row (same wording as the backend). */
+export function describeHeaderProblems(errors: ErrorDetail[]): string {
+  const names = (code: string) => errors.filter((e) => e.code === code).map((e) => e.column).join(', ');
+  const parts: string[] = [];
+  if (names(C.missingColumn)) parts.push(`Missing required column(s): ${names(C.missingColumn)}.`);
+  if (names(C.duplicateColumn)) parts.push(`Duplicate column(s): ${names(C.duplicateColumn)}.`);
+  return parts.join(' ') || 'The header row is invalid.';
 }
 
 // ---------------------------------------------------------------- cells

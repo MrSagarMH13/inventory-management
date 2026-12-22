@@ -1,36 +1,36 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type StatTone = 'primary' | 'success' | 'warning' | 'neutral';
-
-/** Small KPI tile used by every summary on the dashboard. */
+/** One labelled figure. Laid out side by side by its container (see inventory-summary). */
 @Component({
   selector: 'app-stat-card',
   template: `
-    <article class="stat-card" [class]="'tone-' + tone()" [attr.aria-busy]="loading()">
-      <span class="icon" aria-hidden="true">{{ icon() }}</span>
-      <div>
-        <h3 class="label">{{ label() }}</h3>
-        <p class="value" data-testid="stat-value">
-          @if (loading()) {
-            <span class="skeleton"></span>
-          } @else {
-            {{ value() }}
-          }
-        </p>
-        @if (hint()) {
-          <p class="hint">{{ hint() }}</p>
+    <div class="stat" [attr.aria-busy]="loading()">
+      <h3 class="label">{{ label() }}</h3>
+      <p class="value num" data-testid="stat-value">
+        @if (loading()) {
+          <span class="skeleton"></span>
+        } @else {
+          {{ value() }}
         }
-      </div>
-    </article>
+      </p>
+      @if (hint()) {
+        <p class="hint">{{ hint() }}</p>
+      }
+    </div>
   `,
-  styleUrl: './stat-card.component.scss',
+  styles: `
+    :host { display: block; }
+    .stat { padding: var(--space-5) var(--space-6); }
+    .label { margin: 0; font-size: var(--text-sm); font-weight: 500; color: var(--color-text-muted); letter-spacing: 0; }
+    .value { margin: var(--space-2) 0 0; font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+    .hint { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+    .skeleton { display: inline-block; width: 7rem; height: 1.75rem; border-radius: var(--radius-sm); background: var(--color-surface-muted); }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatCardComponent {
   readonly label = input.required<string>();
   readonly value = input.required<string>();
   readonly hint = input<string>('');
-  readonly icon = input<string>('');
-  readonly tone = input<StatTone>('primary');
   readonly loading = input(false);
 }

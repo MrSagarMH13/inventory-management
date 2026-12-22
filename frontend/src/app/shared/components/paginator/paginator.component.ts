@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { PageState } from '../../../core/models/page.model';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-paginator',
+  imports: [IconComponent],
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

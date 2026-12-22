@@ -10,9 +10,9 @@ import { LoadingService } from '../../../core/services/loading.service';
     }
   `,
   styles: `
-    :host { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1001; overflow: hidden; }
+    :host { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 1001; overflow: hidden; }
     .bar {
-      height: 100%; width: 40%; background: var(--color-primary);
+      height: 100%; width: 40%; background: var(--color-ink);
       animation: indeterminate 1s ease-in-out infinite;
     }
     @keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

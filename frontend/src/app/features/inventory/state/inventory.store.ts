@@ -137,9 +137,9 @@ export class InventoryStore {
     }
   }
 
+  /** The error panel on the page explains the failure in full, so no toast here. */
   private failImport(error: ApiError): false {
     this.patch({ importStage: 'idle', importError: error });
-    this.notifications.error('Import failed', error.message);
     return false;
   }
 

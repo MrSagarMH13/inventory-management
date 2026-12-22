@@ -42,7 +42,8 @@ public class PoiExcelTemplateService implements ExcelTemplateService {
 
             Sheet help = workbook.createSheet(HELP_SHEET);
             List<String> lines = List.of(
-                    "Fill the '" + DATA_SHEET + "' sheet (only the first sheet is imported). Columns may be in any order.",
+                    "Fill the '" + DATA_SHEET + "' sheet (only the first sheet is imported). Columns may be in any order;"
+                            + " header case/spacing is ignored, common names are accepted (e.g. SKU, Price, Qty) and extra columns are ignored.",
                     "Product SKU: required, letters/digits/.-_ only, max 50 chars (stored upper-case).",
                     "Product Name: required, max 255 chars. Category: required, max 100 chars.",
                     "Purchase Date: date cell or text in one of " + String.join(", ", CellConverters.DATE_PATTERNS)

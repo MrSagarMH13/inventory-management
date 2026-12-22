@@ -9,15 +9,17 @@ export interface ExcelColumnDef {
   field: 'sku' | 'productName' | 'category' | 'purchaseDate' | 'unitPrice' | 'quantity';
   kind: ColumnKind;
   maxLength?: number;
+  /** Alternative header names accepted on import (besides `header`). */
+  aliases: readonly string[];
 }
 
 export const EXCEL_COLUMNS: readonly ExcelColumnDef[] = [
-  { header: 'Product SKU', field: 'sku', kind: 'sku', maxLength: 50 },
-  { header: 'Product Name', field: 'productName', kind: 'text', maxLength: 255 },
-  { header: 'Category', field: 'category', kind: 'text', maxLength: 100 },
-  { header: 'Purchase Date', field: 'purchaseDate', kind: 'date' },
-  { header: 'Unit Price', field: 'unitPrice', kind: 'money' },
-  { header: 'Quantity', field: 'quantity', kind: 'integer' },
+  { header: 'Product SKU', field: 'sku', kind: 'sku', maxLength: 50, aliases: ['SKU', 'Item SKU'] },
+  { header: 'Product Name', field: 'productName', kind: 'text', maxLength: 255, aliases: ['Name', 'Item Name'] },
+  { header: 'Category', field: 'category', kind: 'text', maxLength: 100, aliases: ['Product Category'] },
+  { header: 'Purchase Date', field: 'purchaseDate', kind: 'date', aliases: ['Date Purchased', 'Purchased On'] },
+  { header: 'Unit Price', field: 'unitPrice', kind: 'money', aliases: ['Price', 'Unit Cost', 'Price Per Unit'] },
+  { header: 'Quantity', field: 'quantity', kind: 'integer', aliases: ['Qty', 'Units'] },
 ];
 
 export const IMPORT_RULES = {
@@ -45,7 +47,6 @@ export const VALIDATION_CODES = {
   invalidInteger: 'INVALID_INTEGER',
   outOfRange: 'OUT_OF_RANGE',
   formulaError: 'FORMULA_ERROR',
-  unknownColumn: 'UNKNOWN_COLUMN',
   missingColumn: 'MISSING_COLUMN',
   duplicateColumn: 'DUPLICATE_COLUMN',
   duplicateRow: 'DUPLICATE_ROW',
@@ -62,11 +63,16 @@ export const FILE_ERROR_CODES = {
   duplicateRecord: 'DUPLICATE_RECORD',
 } as const;
 
+/** Case, spaces, underscores, hyphens and dots are ignored: "Product SKU" = "product_sku" = "ProductSKU". */
 export function normalizeHeader(value: string): string {
-  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+export function acceptedNames(column: ExcelColumnDef): string[] {
+  return [column.header, ...column.aliases];
 }
 
 export function findColumnByHeader(header: string): ExcelColumnDef | undefined {
   const normalized = normalizeHeader(header);
-  return EXCEL_COLUMNS.find((c) => normalizeHeader(c.header) === normalized);
+  return EXCEL_COLUMNS.find((c) => acceptedNames(c).some((name) => normalizeHeader(name) === normalized));
 }

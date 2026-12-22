@@ -42,10 +42,18 @@ describe('ExcelFileValidatorService', () => {
     expect(result.error?.code).toBe('CORRUPT_FILE');
   });
 
-  it('rejects wrong headers with details', async () => {
-    const result = await validate(buildWorkbook([['A', 'B', 'C', '2026-01-01', 1, 1]], { headers: ['SKU', 'Product Name', 'Category', 'Purchase Date', 'Unit Price', 'Quantity'] }));
+  it('accepts alternative header names and extra columns', async () => {
+    const result = await validate(
+      buildWorkbook([['A-1', 'Mouse', 'E', '2026-01-01', 1, 1, 'note']], { headers: ['SKU', 'Name', 'category', 'Purchase_Date', 'Price', 'QTY', 'Notes'] }),
+    );
+    expect(result).toEqual({ valid: true, rowCount: 1 });
+  });
+
+  it('rejects missing headers with details', async () => {
+    const result = await validate(buildWorkbook([['A', 'B', 'C']], { headers: ['SKU', 'Product Name', 'Category'] }));
     expect(result.error?.code).toBe('INVALID_EXCEL_FORMAT');
-    expect(result.error?.details.map((d) => d.code).sort()).toEqual(['MISSING_COLUMN', 'UNKNOWN_COLUMN']);
+    expect(result.error?.details.map((d) => d.column)).toEqual(['Purchase Date', 'Unit Price', 'Quantity']);
+    expect(result.error?.message).toBe('Missing required column(s): Purchase Date, Unit Price, Quantity.');
   });
 
   it('rejects header-only and empty sheets', async () => {

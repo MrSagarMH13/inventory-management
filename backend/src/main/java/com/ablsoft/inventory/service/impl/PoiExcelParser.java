@@ -43,7 +43,8 @@ import java.util.function.Function;
 
 /**
  * Apache POI based {@link ExcelParser}. Reads the first sheet, locates columns by header
- * name (any order), evaluates formulas and converts every cell, collecting all errors.
+ * name (any order, case/spacing insensitive, common aliases), ignores extra columns,
+ * evaluates formulas and converts every cell, collecting all errors.
  */
 @Service
 public class PoiExcelParser implements ExcelParser {
@@ -124,21 +125,21 @@ public class PoiExcelParser implements ExcelParser {
             String cellRef = new CellReference(header.getRowNum(), c).formatAsString();
             var column = ExcelColumn.fromHeader(text);
             if (column.isEmpty()) {
-                problems.add(new ErrorDetail(headerRowNumber, text, null, text, "UNKNOWN_COLUMN",
-                        "Unexpected column '%s' in cell %s.".formatted(text, cellRef)));
+                // Extra columns (notes, internal codes...) are allowed and simply not imported.
+                log.debug("Ignoring unrecognised column '{}' in cell {}", text, cellRef);
             } else if (columns.putIfAbsent(column.get(), c) != null) {
                 problems.add(new ErrorDetail(headerRowNumber, column.get().header(), column.get().field(), text,
-                        "DUPLICATE_COLUMN", "Column '%s' appears more than once (cell %s)."
-                        .formatted(column.get().header(), cellRef)));
+                        "DUPLICATE_COLUMN", "Column '%s' appears more than once (cell %s holds '%s')."
+                        .formatted(column.get().header(), cellRef, text)));
             }
         }
         Arrays.stream(ExcelColumn.values())
                 .filter(column -> !columns.containsKey(column))
                 .forEach(column -> problems.add(new ErrorDetail(headerRowNumber, column.header(), column.field(),
-                        null, "MISSING_COLUMN", "Required column '%s' is missing.".formatted(column.header()))));
+                        null, "MISSING_COLUMN", "Required column '%s' is missing (also accepted: %s)."
+                        .formatted(column.header(), String.join(", ", column.acceptedNames().subList(1, column.acceptedNames().size()))))));
         if (!problems.isEmpty()) {
-            throw new ExcelFormatException("The header row is invalid. Expected columns: %s."
-                    .formatted(expectedHeaders()), problems);
+            throw new ExcelFormatException(describeHeaderProblems(problems), problems);
         }
         return columns;
     }
@@ -162,6 +163,24 @@ public class PoiExcelParser implements ExcelParser {
         } else {
             errors.addAll(rowErrors);
         }
+    }
+
+    /** One sentence naming exactly what is wrong, e.g. "Missing required column(s): Unit Price, Quantity." */
+    static String describeHeaderProblems(List<ErrorDetail> problems) {
+        String missing = columnsWithCode(problems, "MISSING_COLUMN");
+        String duplicate = columnsWithCode(problems, "DUPLICATE_COLUMN");
+        StringBuilder message = new StringBuilder();
+        if (!missing.isEmpty()) {
+            message.append("Missing required column(s): ").append(missing).append('.');
+        }
+        if (!duplicate.isEmpty()) {
+            message.append(message.isEmpty() ? "" : " ").append("Duplicate column(s): ").append(duplicate).append('.');
+        }
+        return message.isEmpty() ? "The header row is invalid." : message.toString();
+    }
+
+    private static String columnsWithCode(List<ErrorDetail> problems, String code) {
+        return String.join(", ", problems.stream().filter(p -> code.equals(p.code())).map(ErrorDetail::column).toList());
     }
 
     private static String expectedHeaders() {

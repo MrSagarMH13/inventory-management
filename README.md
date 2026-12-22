@@ -62,8 +62,8 @@ npm start                                                  # http://localhost:42
 ## 3. Tests
 
 ```bash
-cd backend  && mvn verify               # 160 JUnit 5 tests + JaCoCo report (target/site/jacoco)
-cd frontend && npm test                 # 137 Vitest tests (headless, jsdom)
+cd backend  && mvn verify               # 180 JUnit 5 tests + JaCoCo report (target/site/jacoco)
+cd frontend && npm test                 # 157 Vitest tests (headless, jsdom)
 cd frontend && npm run test:coverage    # ~99% statement coverage report in coverage/
 ```
 
@@ -85,17 +85,20 @@ dashboard page with real services and a faked HTTP backend.
 
 ## 4. Excel format
 
-First sheet, first row = headers (any order, case/whitespace insensitive). A ready-made
+First sheet, first row = headers. Header matching is lenient: columns may be in any order,
+case, spaces, `_`, `-` and `.` are ignored (`Product SKU` = `product_sku` = `ProductSKU` = `PRODUCT sku`),
+common alternative names are accepted, and extra columns (e.g. `Notes`) are ignored. Only a
+missing or duplicated required column is an error, and the message names it. A ready-made
 template can be downloaded from the dashboard (**Download template**) or `GET /api/v1/imports/template`.
 
-| Column | Rules |
-|---|---|
-| Product SKU | required, letters/digits/`.`/`_`/`-`, max 50, stored upper-case |
-| Product Name | required, max 255 |
-| Category | required, max 100 |
-| Purchase Date | date cell or text `yyyy-MM-dd`, `dd/MM/yyyy`, `dd-MM-yyyy`, `yyyy/MM/dd`, `dd-MMM-yyyy`, `dd MMM yyyy`; not in the future, not before 1900 |
-| Unit Price | number > 0 (currency symbols / thousands separators allowed), rounded to 2 decimals |
-| Quantity | whole number 0 – 10,000,000 |
+| Column | Also accepted as | Rules |
+|---|---|---|
+| Product SKU | SKU, Item SKU | required, letters/digits/`.`/`_`/`-`, max 50, stored upper-case |
+| Product Name | Name, Item Name | required, max 255 |
+| Category | Product Category | required, max 100 |
+| Purchase Date | Date Purchased, Purchased On | date cell or text `yyyy-MM-dd`, `dd/MM/yyyy`, `dd-MM-yyyy`, `yyyy/MM/dd`, `dd-MMM-yyyy`, `dd MMM yyyy`; not in the future, not before 1900 |
+| Unit Price | Price, Unit Cost, Price Per Unit | number > 0 (currency symbols / thousands separators allowed), rounded to 2 decimals |
+| Quantity | Qty, Units | whole number 0 – 10,000,000 |
 
 * **Product SKU + Purchase Date is unique** (DB constraint + pre-checks).
 * Formulas are evaluated (Apache POI); formula errors are reported per cell.
@@ -112,7 +115,8 @@ Sample files in [`sample-data/`](sample-data):
 | `products-existing-records.xlsx` (after the first import) | rejected – rows already exist / conflict with stored SKU+date |
 | `products-duplicate-rows.xlsx` | rejected – exact duplicate row and same SKU+date with different values |
 | `products-invalid-data.xlsx` | rejected – one error per row incl. `#DIV/0!` and `#REF!` formulas |
-| `products-invalid-headers.xlsx` | rejected – unknown / missing columns |
+| `products-alternate-headers.xlsx` | imports 10 products – headers `sku`, `NAME`, `purchase_date`, `Price`, `Qty` plus an extra `Notes` column |
+| `products-missing-columns.xlsx` | rejected – names the missing columns (Purchase Date, Unit Price, Quantity) and the duplicated Product SKU |
 | `not-excel.csv` | rejected – not an Excel file |
 
 ## 5. How an import is protected
@@ -190,7 +194,8 @@ frontend/src/app
 ├── core/              config tokens, API endpoints, ApiError model + mapper,
 │                      interceptors (request id, loading, uniform error), notification/loading services
 ├── shared/            reusable UI kit: data-table, paginator, stat-card, file-upload-button,
-│                      error-details, toast-container, progress-bar, cell-format pipe, design tokens
+│                      error-details, toast-container, progress-bar, icon (single SVG icon set),
+│                      cell-format pipe; design tokens in styles.scss
 └── features/inventory
     ├── data-access/   ProductApiService, ImportApiService
     ├── excel/         excel-schema (mirror of ExcelColumn), validation rules, SheetJS validator, checksum
@@ -214,6 +219,9 @@ Design choices worth noting:
 * **Stock age** = days between purchase date and today, computed in one place
   (`StockAgeCalculator`, injectable `Clock`). Sorting by stock age sorts by purchase date reversed, so
   it stays a database sort. Average stock age is weighted over all products.
+* **Visual design.** Content first and deliberately plain: warm neutral palette, ink-black
+  primary action, colour only where it means something (errors), one metrics strip instead of
+  decorated cards, sentence-case headers, tabular numerals and one small line-icon set (no emoji).
 * **Server-side paging and sorting** with a whitelist of sortable fields and deterministic tie-breakers.
 * Flyway migrations with `ddl-auto=validate`; batched inserts via a pooled sequence.
 * Modern Java: records, sealed interfaces, pattern-matching `switch` and `HexFormat`.

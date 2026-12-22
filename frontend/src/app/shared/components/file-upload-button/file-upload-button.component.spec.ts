@@ -14,8 +14,9 @@ describe('FileUploadButtonComponent', () => {
   const button = () => element.querySelector('[data-testid="import-button"]') as HTMLButtonElement;
   const input = () => element.querySelector('[data-testid="file-input"]') as HTMLInputElement;
 
-  it('renders a prominent Import Data button accepting Excel files', () => {
-    expect(button().textContent).toContain('Import Data');
+  it('renders a prominent Import data button with an icon, accepting Excel files', () => {
+    expect(button().textContent?.trim()).toBe('Import data');
+    expect(button().querySelector('app-icon')).not.toBeNull();
     expect(button().classList).toContain('btn-primary');
     expect(input().accept).toBe('.xlsx,.xls');
   });

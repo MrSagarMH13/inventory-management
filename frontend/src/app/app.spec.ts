@@ -11,7 +11,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.brand')?.textContent).toContain('ABLSoft Inventory');
+    expect(el.querySelector('.brand')?.textContent).toBe('ABLSoft');
+    expect(el.querySelector('.section')?.textContent).toBe('Inventory');
     expect(el.querySelector('router-outlet')).not.toBeNull();
     expect(el.querySelector('app-toast-container')).not.toBeNull();
   });

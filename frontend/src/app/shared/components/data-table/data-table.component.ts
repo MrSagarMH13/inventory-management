@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CellFormatPipe } from '../../pipes/cell-format.pipe';
+import { IconComponent } from '../icon/icon.component';
 import { TableColumn } from '../../models/table.model';
 import { SortDirection, SortState } from '../../../core/models/page.model';
 
@@ -9,7 +10,7 @@ import { SortDirection, SortState } from '../../../core/models/page.model';
  */
 @Component({
   selector: 'app-data-table',
-  imports: [CellFormatPipe],
+  imports: [CellFormatPipe, IconComponent],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

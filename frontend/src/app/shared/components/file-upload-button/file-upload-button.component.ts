@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
 
 /**
  * Prominent button that opens the native file picker and emits the chosen file. The input
@@ -7,6 +8,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChil
  */
 @Component({
   selector: 'app-file-upload-button',
+  imports: [IconComponent],
   template: `
     <input
       #fileInput
@@ -20,7 +22,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChil
     />
     <button
       type="button"
-      class="btn btn-primary btn-lg"
+      class="btn btn-primary"
       [disabled]="disabled() || busy()"
       [attr.aria-busy]="busy()"
       (click)="open()"
@@ -30,7 +32,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChil
         <span class="spinner" aria-hidden="true"></span>
         {{ busyLabel() }}
       } @else {
-        <span aria-hidden="true">⬆</span>
+        <app-icon name="upload" />
         {{ label() }}
       }
     </button>
@@ -38,7 +40,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChil
   styles: `
     :host { display: inline-block; }
     .spinner {
-      width: 1rem; height: 1rem; border-radius: 50%;
+      width: 0.875rem; height: 0.875rem; border-radius: 50%;
       border: 2px solid currentColor; border-right-color: transparent;
       animation: spin 0.7s linear infinite; display: inline-block;
     }
@@ -47,7 +49,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChil
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploadButtonComponent {
-  readonly label = input('Import Data');
+  readonly label = input('Import data');
   readonly busyLabel = input('Importing…');
   readonly accept = input('.xlsx,.xls');
   readonly disabled = input(false);

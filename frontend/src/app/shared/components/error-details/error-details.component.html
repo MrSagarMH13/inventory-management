@@ -4,13 +4,13 @@
       <h2>{{ title() }}</h2>
       <p class="message" data-testid="error-message">{{ error().message }}</p>
       <p class="meta">
-        <code>{{ error().code }}</code>
+        {{ error().code }}
         @if (error().requestId) {
-          <span>· ref {{ error().requestId }}</span>
+          <span> · ref {{ error().requestId }}</span>
         }
       </p>
     </div>
-    <button type="button" class="btn btn-ghost" (click)="dismissed.emit()" aria-label="Dismiss errors">Dismiss</button>
+    <button type="button" class="btn btn-quiet" (click)="dismissed.emit()" aria-label="Dismiss errors">Dismiss</button>
   </header>
 
   @if (visibleDetails().length) {
@@ -30,13 +30,13 @@
           @for (detail of visibleDetails(); track $index) {
             <tr data-testid="error-detail-row">
               @if (hasRowInfo()) {
-                <td>{{ detail.row ?? '—' }}</td>
+                <td class="num">{{ detail.row ?? '—' }}</td>
               }
-              <td>{{ detail.column ?? detail.field ?? '—' }}</td>
+              <td class="nowrap">{{ detail.column ?? detail.field ?? '—' }}</td>
               <td class="value">{{ detail.rejectedValue ?? '—' }}</td>
               <td>
-                <span class="code">{{ detail.code }}</span>
                 {{ detail.message }}
+                <span class="code">{{ detail.code }}</span>
               </td>
             </tr>
           }

@@ -205,29 +205,52 @@ class PoiExcelParserTest {
     class Structure {
 
         @Test
-        void missingAndUnknownColumnsAreAllReported() {
+        void acceptsAliasesAnyCasingAndIgnoresExtraColumns() {
             byte[] file = ExcelTestFile.create()
-                    .headers("SKU", "Product Name", "Category", "Purchase Date", "Unit Price", "Quantity", "Notes")
-                    .row("A", "B", "C", DATE, 1, 1, "x")
+                    .headers("SkU", "NAME", "category", "purchase_date", "Price", "qty", "Notes")
+                    .row("a-1", "Mouse", "Electronics", DATE, 2.5, 4, "ignored")
+                    .build();
+
+            ExcelParseResult result = parser.parse(file);
+
+            assertThat(result.errors()).isEmpty();
+            assertThat(result.rows()).singleElement().satisfies(row -> {
+                assertThat(row.sku()).isEqualTo("A-1");
+                assertThat(row.productName()).isEqualTo("Mouse");
+                assertThat(row.unitPrice()).isEqualByComparingTo("2.50");
+                assertThat(row.quantity()).isEqualTo(4);
+            });
+        }
+
+        @Test
+        void missingColumnsAreAllReportedWithAcceptedNames() {
+            byte[] file = ExcelTestFile.create()
+                    .headers("SKU", "Product Name", "Category", "Notes")
+                    .row("A", "B", "C", "x")
                     .build();
 
             assertThatThrownBy(() -> parser.parse(file))
                     .isInstanceOfSatisfying(ExcelFormatException.class, e -> {
                         assertThat(e.getErrorCode()).isEqualTo(ErrorCode.INVALID_EXCEL_FORMAT);
-                        assertThat(e.getDetails()).extracting(ErrorDetail::code)
-                                .containsExactlyInAnyOrder("UNKNOWN_COLUMN", "UNKNOWN_COLUMN", "MISSING_COLUMN");
+                        assertThat(e.getDetails()).extracting(ErrorDetail::column)
+                                .containsExactly("Purchase Date", "Unit Price", "Quantity");
+                        assertThat(e.getDetails()).extracting(ErrorDetail::code).containsOnly("MISSING_COLUMN");
+                        assertThat(e.getDetails().get(1).message()).contains("also accepted: Price");
+                        assertThat(e.getMessage()).isEqualTo("Missing required column(s): Purchase Date, Unit Price, Quantity.");
                     });
         }
 
         @Test
         void duplicateColumnIsReported() {
             byte[] file = ExcelTestFile.create()
-                    .headers("Product SKU", "Product Name", "Category", "Purchase Date", "Unit Price", "Quantity", "quantity")
+                    .headers("Product SKU", "Product Name", "Category", "Purchase Date", "Unit Price", "Quantity", "SKU")
                     .build();
 
             assertThatThrownBy(() -> parser.parse(file))
-                    .isInstanceOfSatisfying(ExcelFormatException.class, e ->
-                            assertThat(e.getDetails()).extracting(ErrorDetail::code).containsExactly("DUPLICATE_COLUMN"));
+                    .isInstanceOfSatisfying(ExcelFormatException.class, e -> {
+                        assertThat(e.getDetails()).extracting(ErrorDetail::code).containsExactly("DUPLICATE_COLUMN");
+                        assertThat(e.getMessage()).isEqualTo("Duplicate column(s): Product SKU.");
+                    });
         }
 
         @Test

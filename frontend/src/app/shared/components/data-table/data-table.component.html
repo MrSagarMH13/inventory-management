@@ -16,13 +16,8 @@
                 [attr.data-testid]="'sort-' + column.key"
               >
                 <span>{{ column.header }}</span>
-                <span class="sort-icon" aria-hidden="true">
-                  @if (sort()?.active === column.key) {
-                    {{ sort()?.direction === 'asc' ? '▲' : '▼' }}
-                  } @else {
-                    ⇅
-                  }
-                </span>
+                <app-icon class="sort-icon" [size]="12"
+                  [name]="sort()?.active === column.key ? (sort()?.direction === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort'" />
               </button>
             } @else {
               {{ column.header }}
@@ -35,7 +30,7 @@
       @for (row of rows(); track track(row, $index)) {
         <tr>
           @for (column of columns(); track column.key) {
-            <td [class.end]="isEnd(column)" [attr.data-label]="column.header">
+            <td [class.end]="isEnd(column)" [class.num]="isEnd(column)" [attr.data-label]="column.header">
               {{ value(row, column) | cellFormat: column.type }}
             </td>
           }

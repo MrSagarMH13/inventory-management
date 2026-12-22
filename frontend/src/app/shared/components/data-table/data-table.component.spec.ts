@@ -34,7 +34,8 @@ describe('DataTableComponent', () => {
 
   it('renders headers and formatted cells', async () => {
     await render([{ id: 1, name: 'Mouse', price: 24.5 }]);
-    expect([...element.querySelectorAll('th')].map((th) => th.textContent?.trim().replace(/\s+/g, ' '))).toEqual(['Name ⇅', 'Price ⇅', 'Id']);
+    expect([...element.querySelectorAll('th')].map((th) => th.textContent?.trim())).toEqual(['Name', 'Price', 'Id']);
+    expect(element.querySelectorAll('th app-icon')).toHaveLength(2);
     const cells = [...element.querySelectorAll('tbody td')].map((td) => td.textContent?.trim());
     expect(cells).toEqual(['Mouse', '$24.50', '1']);
     expect(element.querySelectorAll('tbody td')[1].classList).toContain('end');
@@ -73,6 +74,6 @@ describe('DataTableComponent', () => {
     expect(headers[0].getAttribute('aria-sort')).toBe('none');
     expect(headers[1].getAttribute('aria-sort')).toBe('descending');
     expect(headers[2].hasAttribute('aria-sort')).toBe(false);
-    expect(headers[1].textContent).toContain('▼');
+    expect(headers[1].querySelector('app-icon path')?.getAttribute('d')).toBe('M8 3.5v9M4.5 9 8 12.5 11.5 9'); // arrow-down
   });
 });

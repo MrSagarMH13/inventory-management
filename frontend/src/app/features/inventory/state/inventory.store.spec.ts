@@ -114,7 +114,7 @@ describe('InventoryStore', () => {
       expect(store.importError()).toEqual(clientError);
       expect(checksum.sha256).not.toHaveBeenCalled();
       expect(importApi.upload).not.toHaveBeenCalled();
-      expect(error).toHaveBeenCalledWith('Import failed', 'bad');
+      expect(error).not.toHaveBeenCalled(); // the page's error panel shows it
     });
 
     it('rejects a file that was already processed (checksum match)', async () => {

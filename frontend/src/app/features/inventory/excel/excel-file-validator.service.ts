@@ -6,6 +6,7 @@ import { ExcelColumnDef, FILE_ERROR_CODES, IMPORT_RULES } from './excel-schema';
 import {
   ParsedRow,
   RawCell,
+  describeHeaderProblems,
   findDuplicateRows,
   hasExcelSignature,
   isBlank,
@@ -61,7 +62,7 @@ export class ExcelFileValidatorService {
     }
     const { columns, errors: headerErrors } = resolveHeaders(headers, headerRow + 1);
     if (headerErrors.length) {
-      return this.invalid(FILE_ERROR_CODES.invalidFormat, 'The header row is invalid.', headerErrors, 0);
+      return this.invalid(FILE_ERROR_CODES.invalidFormat, describeHeaderProblems(headerErrors), headerErrors, 0);
     }
 
     const rows: ParsedRow[] = [];

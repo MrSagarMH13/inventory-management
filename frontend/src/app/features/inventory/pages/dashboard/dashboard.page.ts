@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@a
 import { APP_SETTINGS } from '../../../../core/config/app.config';
 import { DataTableComponent } from '../../../../shared/components/data-table/data-table.component';
 import { ErrorDetailsComponent } from '../../../../shared/components/error-details/error-details.component';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { FileUploadButtonComponent } from '../../../../shared/components/file-upload-button/file-upload-button.component';
 import { PaginatorComponent } from '../../../../shared/components/paginator/paginator.component';
 import { InventorySummaryComponent } from '../../components/inventory-summary/inventory-summary.component';
@@ -9,7 +10,7 @@ import { PRODUCT_COLUMNS } from '../../components/product-columns';
 import { InventoryStore } from '../../state/inventory.store';
 
 const STAGE_LABELS = {
-  idle: 'Import Data',
+  idle: 'Import data',
   validating: 'Validating…',
   checking: 'Checking…',
   uploading: 'Uploading…',
@@ -17,7 +18,7 @@ const STAGE_LABELS = {
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DataTableComponent, PaginatorComponent, FileUploadButtonComponent, ErrorDetailsComponent, InventorySummaryComponent],
+  imports: [IconComponent, DataTableComponent, PaginatorComponent, FileUploadButtonComponent, ErrorDetailsComponent, InventorySummaryComponent],
   providers: [InventoryStore],
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
@@ -29,7 +30,7 @@ export class DashboardPage implements OnInit {
   protected readonly columns = PRODUCT_COLUMNS;
   protected readonly busyLabel = computed(() => STAGE_LABELS[this.store.importStage()]);
   protected readonly importErrorTitle = computed(() =>
-    this.store.importError()?.status === -1 ? 'File rejected before upload' : 'Import failed',
+    this.store.importError()?.status === -1 ? 'File rejected before upload' : 'Import rejected',
   );
 
   ngOnInit(): void {
