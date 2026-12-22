@@ -3,7 +3,7 @@
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /workspace
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline || true
 COPY src ./src
 # Tests run in CI (and via `mvn verify`); skip here to keep image builds fast.
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests \
