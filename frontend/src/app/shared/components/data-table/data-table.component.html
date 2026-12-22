@@ -1,0 +1,51 @@
+<div class="table-wrapper" [class.is-loading]="loading()">
+  <table class="data-table">
+    @if (caption()) {
+      <caption class="visually-hidden">{{ caption() }}</caption>
+    }
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [class.end]="isEnd(column)" [attr.aria-sort]="ariaSort(column)">
+            @if (column.sortable) {
+              <button
+                type="button"
+                class="sort-button"
+                [class.active]="sort()?.active === column.key"
+                (click)="toggleSort(column)"
+                [attr.data-testid]="'sort-' + column.key"
+              >
+                <span>{{ column.header }}</span>
+                <span class="sort-icon" aria-hidden="true">
+                  @if (sort()?.active === column.key) {
+                    {{ sort()?.direction === 'asc' ? '▲' : '▼' }}
+                  } @else {
+                    ⇅
+                  }
+                </span>
+              </button>
+            } @else {
+              {{ column.header }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track track(row, $index)) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            <td [class.end]="isEnd(column)" [attr.data-label]="column.header">
+              {{ value(row, column) | cellFormat: column.type }}
+            </td>
+          }
+        </tr>
+      }
+      @if (isEmpty()) {
+        <tr class="empty-row">
+          <td [attr.colspan]="columns().length">{{ emptyMessage() }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

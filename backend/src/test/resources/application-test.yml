@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:inventory-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+logging:
+  level:
+    com.ablsoft.inventory: WARN

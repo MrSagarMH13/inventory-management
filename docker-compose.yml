@@ -1,0 +1,46 @@
+name: ablsoft-inventory
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: ${DB_USERNAME:-inventory}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inventory}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/inventory
+      DB_USERNAME: ${DB_USERNAME:-inventory}
+      DB_PASSWORD: ${DB_PASSWORD:-inventory}
+      CORS_ALLOWED_ORIGINS: http://localhost:${FRONTEND_PORT:-4200}
+      IMPORT_MAX_FILE_SIZE: 5MB
+      IMPORT_MAX_ROWS: 10000
+      TZ: ${TZ:-UTC}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:

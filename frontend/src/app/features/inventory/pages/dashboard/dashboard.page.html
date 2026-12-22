@@ -1,0 +1,57 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Product Inventory</h1>
+      <p class="subtitle">Import product stock from Excel and track value and stock age.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" [href]="store.templateUrl" download data-testid="template-link">Download template</a>
+      <app-file-upload-button
+        [busy]="store.importing()"
+        [busyLabel]="busyLabel()"
+        (fileSelected)="onFileSelected($event)"
+      />
+    </div>
+  </header>
+
+  @if (store.importError(); as error) {
+    <app-error-details [error]="error" [title]="importErrorTitle()" (dismissed)="store.dismissImportError()" />
+  }
+
+  <app-inventory-summary [summary]="store.summary()" [loading]="store.loadingSummary() && !store.summary()" />
+
+  <section class="card" aria-labelledby="products-heading">
+    <header class="card-header">
+      <h2 id="products-heading">Products</h2>
+      <button type="button" class="btn btn-ghost" (click)="store.refresh()" [disabled]="store.loadingProducts()" data-testid="refresh">
+        ↻ Refresh
+      </button>
+    </header>
+
+    @if (store.loadError(); as loadError) {
+      <p class="load-error" role="alert" data-testid="load-error">
+        Could not load products: {{ loadError.message }}
+      </p>
+    }
+
+    <app-data-table
+      caption="Imported products"
+      [columns]="columns"
+      [rows]="store.products()"
+      [sort]="store.sort()"
+      [loading]="store.loadingProducts()"
+      trackKey="id"
+      emptyMessage="No products yet. Use “Import Data” to upload an Excel file."
+      (sortChange)="store.changeSort($event)"
+    />
+
+    <app-paginator
+      [page]="store.page().page"
+      [size]="store.page().size"
+      [total]="store.totalElements()"
+      [pageSizeOptions]="settings.pageSizeOptions"
+      [disabled]="store.loadingProducts()"
+      (pageChange)="store.changePage($event)"
+    />
+  </section>
+</section>

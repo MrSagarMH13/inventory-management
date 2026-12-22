@@ -1,0 +1,20 @@
+<nav class="paginator" aria-label="Pagination">
+  <label class="page-size">
+    Rows per page
+    <select [value]="size()" (change)="changeSize($event)" [disabled]="disabled()" data-testid="page-size">
+      @for (option of pageSizeOptions(); track option) {
+        <option [value]="option" [selected]="option === size()">{{ option }}</option>
+      }
+    </select>
+  </label>
+
+  <span class="range" data-testid="page-range">{{ from() }}–{{ to() }} of {{ total() }}</span>
+
+  <div class="controls">
+    <button type="button" (click)="goTo(0)" [disabled]="disabled() || !hasPrevious()" aria-label="First page" data-testid="first">«</button>
+    <button type="button" (click)="goTo(page() - 1)" [disabled]="disabled() || !hasPrevious()" aria-label="Previous page" data-testid="previous">‹</button>
+    <span class="current" data-testid="page-indicator">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+    <button type="button" (click)="goTo(page() + 1)" [disabled]="disabled() || !hasNext()" aria-label="Next page" data-testid="next">›</button>
+    <button type="button" (click)="goTo(totalPages() - 1)" [disabled]="disabled() || !hasNext()" aria-label="Last page" data-testid="last">»</button>
+  </div>
+</nav>
