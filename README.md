@@ -12,6 +12,27 @@ with a sortable, paginated table, stock age per product and summary cards.
 
 ---
 
+## Demo
+
+![Walkthrough of every import scenario](docs/media/demo.gif)
+
+The walkthrough starts from an empty database and goes through: a valid import, sorting and
+paging, re-uploading the same file, records that already exist, duplicate rows inside a file,
+invalid cell data, missing columns, a non-Excel file, alternative header names
+(`sku`, `NAME`, `Price`, `Qty` plus an extra `Notes` column) and a second valid batch.
+Every file used is in [`sample-data/`](sample-data).
+
+### Screenshots
+
+| | |
+|---|---|
+| **Empty dashboard**<br>![Empty dashboard](docs/media/01-empty-dashboard.jpg) | **Valid file imported (46 rows)**<br>![Import success](docs/media/02-import-success.jpg) |
+| **Sorted by unit price, paginated**<br>![Sorting](docs/media/03-sort-and-paginate.jpg) | **Same file uploaded again: blocked by its SHA-256 checksum**<br>![Duplicate file](docs/media/04-duplicate-file.jpg) |
+| **Rows already in the database (exact match / same key with different values)**<br>![Existing records](docs/media/05-records-already-in-system.jpg) | **Duplicate rows inside one file**<br>![Duplicate rows](docs/media/06-duplicate-rows-in-file.jpg) |
+| **Invalid cell values, reported per row and column**<br>![Invalid data](docs/media/07-invalid-cell-data.jpg) | **Missing or duplicated required columns**<br>![Missing columns](docs/media/08-missing-columns.jpg) |
+
+---
+
 ## 1. Run it with Docker (recommended)
 
 Prerequisites: Docker with the Compose plugin.
@@ -63,7 +84,7 @@ npm start                                                  # http://localhost:42
 
 ```bash
 cd backend  && mvn verify               # 180 JUnit 5 tests + JaCoCo report (target/site/jacoco)
-cd frontend && npm test                 # 157 Vitest tests (headless, jsdom)
+cd frontend && npm test                 # 160 Vitest tests (headless, jsdom)
 cd frontend && npm run test:coverage    # ~99% statement coverage report in coverage/
 ```
 

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { buildWorkbook, toFile } from '../../../../testing/excel-test-file';
-import { ExcelFileValidatorService } from './excel-file-validator.service';
+import * as XLSX from 'xlsx';
+import { ExcelFileValidatorService, readCell } from './excel-file-validator.service';
 
 const TODAY = '2026-06-30';
 
@@ -105,5 +106,26 @@ describe('ExcelFileValidatorService', () => {
   it('rejects future purchase dates', async () => {
     const result = await validate(buildWorkbook([['SKU-1', 'Mouse', 'E', { date: '2026-07-01' }, 1, 1]]));
     expect(result.error?.details[0].code).toBe('FUTURE_DATE');
+  });
+
+  describe('readCell', () => {
+    const sheet = (cell: XLSX.CellObject): XLSX.WorkSheet => ({ A1: cell, '!ref': 'A1' });
+
+    it('treats a formula stub without cached result as uncomputed (server evaluates it)', () => {
+      // regression: files written by scripts store <f>SUM(10,15)</f><v/>; SheetJS exposes them as stubs
+      expect(readCell(sheet({ t: 'z', f: 'SUM(10,15)', v: 0 } as XLSX.CellObject), 0, 0)).toEqual({ kind: 'uncomputed' });
+      expect(readCell(sheet({ t: 'n', f: 'SUM(10,15)' }), 0, 0)).toEqual({ kind: 'uncomputed' });
+    });
+
+    it('treats plain stubs and missing cells as blank', () => {
+      expect(readCell(sheet({ t: 'z' }), 0, 0)).toEqual({ kind: 'blank' });
+      expect(readCell(sheet({ t: 'z' }), 5, 5)).toEqual({ kind: 'blank' });
+    });
+
+    it('uses cached formula results and reads error cells', () => {
+      expect(readCell(sheet({ t: 'n', f: 'ROUND(1/3,2)', v: 0.33 }), 0, 0)).toMatchObject({ kind: 'number', value: 0.33 });
+      expect(readCell(sheet({ t: 'e', f: '1/0', v: 7, w: '#DIV/0!' }), 0, 0)).toMatchObject({ kind: 'error' });
+      expect(readCell(sheet({ t: 'b', v: true }), 0, 0)).toEqual({ kind: 'bool', value: true });
+    });
   });
 });

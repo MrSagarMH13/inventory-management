@@ -70,7 +70,8 @@ table {
 .value {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  word-break: break-all;
+  min-width: 12rem;
+  overflow-wrap: anywhere; /* wraps at spaces first; only long tokens like checksums break */
 }
 
 .code {
