@@ -80,6 +80,18 @@ npm ci
 npm start                                                  # http://localhost:4200
 ```
 
+**Frontend live reload against the Docker backend.** Keep the database and backend in Docker and
+run only Angular locally:
+
+```bash
+docker compose stop frontend          # frees port 4200
+cd frontend
+API_PROXY_TARGET=http://localhost:${BACKEND_PORT:-8080} npm start
+```
+
+`API_PROXY_TARGET` (see `frontend/proxy.conf.mjs`) is where the dev server forwards `/api`;
+it defaults to `http://localhost:8080`.
+
 ## 3. Tests
 
 ```bash
